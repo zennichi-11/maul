@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Kanji Bahasa Jepang — マウラナさん</title>
+  <!-- Memuat Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Memuat font Plus Jakarta Sans dan Noto Sans JP dari Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* Mengatur font utama dan font bahasa Jepang */
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+
+    .jp-font {
+      font-family: 'Noto Sans JP', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Memastikan atribut hidden selalu menyembunyikan elemen dengan tepat */
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <!-- Kontainer Utama -->
+  <div class="min-h-screen flex flex-col justify-between px-4 py-6 sm:px-6 sm:py-10">
+    <main class="w-full max-w-3xl mx-auto my-auto">
+
+      <!-- ==================== HALAMAN AWAL ==================== -->
+      <section id="start-screen" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-10 text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-xs sm:text-sm font-semibold mb-5">
+          <span>62 Soal Pilihan Ganda</span>
+          <span>•</span>
+          <span>Acak Otomatis</span>
+        </div>
+
+        <h1 class="jp-font text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 mb-3">
+          Welcome マウラナさん
+        </h1>
+
+        <p class="text-sm sm:text-base text-slate-600 max-w-xl mx-auto leading-relaxed mb-8">
+          Uji pemahaman kanji bahasa Jepang melalui 62 soal pilihan ganda (A, B, C, D). Urutan soal dan pilihan jawaban akan diacak setiap kali kuis dimulai atau diacak ulang.
+        </p>
+
+        <!-- Ringkasan Aturan Singkat -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left mb-8">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Format Soal</div>
+            <div class="text-sm font-semibold text-slate-800">Hanya entri kanji target tanpa kalimat panjang</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Umpan Balik Instan</div>
+            <div class="text-sm font-semibold text-slate-800">Kotak hasil dengan contoh kalimat & artinya</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Skor Akhir</div>
+            <div class="text-sm font-semibold text-slate-800">Penilaian 0–100 setelah 62 soal selesai</div>
+          </div>
+        </div>
+
+        <!-- Tombol Aksi Halaman Awal -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button
+            id="btn-start-quiz"
+            type="button"
+            class="w-full sm:w-auto min-w-[190px] px-7 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-sm sm:text-base transition-colors cursor-pointer touch-manipulation"
+          >
+            Mulai Kuis
+          </button>
+          <button
+            id="btn-reshuffle-start"
+            type="button"
+            class="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-sm sm:text-base transition-colors cursor-pointer touch-manipulation"
+          >
+            Acak Ulang Soal
+          </button>
+        </div>
+
+        <p id="start-status-msg" class="mt-4 text-xs sm:text-sm font-medium text-indigo-600 min-h-[20px]"></p>
+      </section>
+
+      <!-- ==================== HALAMAN KUIS ==================== -->
+      <section id="quiz-screen" hidden class="space-y-4 sm:space-y-5">
+        <!-- Bilah Kemajuan & Skor Berjalan -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:px-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-semibold text-slate-600 mb-2.5">
+            <span id="question-counter">Soal 1 / 62</span>
+            <div class="flex items-center gap-4">
+              <span class="text-emerald-600">Benar: <strong id="live-correct">0</strong></span>
+              <span class="text-rose-600">Salah: <strong id="live-wrong">0</strong></span>
+            </div>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div
+              id="progress-bar"
+              class="h-full bg-indigo-600 rounded-full transition-all duration-200"
+              style="width: 0%;"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Kartu Pertanyaan (Hanya Menampilkan Entri Kanji Target) -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-10 text-center">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+            Pilih Bacaan & Arti yang Tepat
+          </div>
+          <div
+            id="question-kanji"
+            class="jp-font text-4xl sm:text-6xl font-extrabold text-slate-900 tracking-wide py-3 select-none"
+          >
+            山
+          </div>
+        </div>
+
+        <!-- Pilihan Jawaban A, B, C, D -->
+        <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4"></div>
+
+        <!-- Tombol Kembali ke Awal -->
+        <div class="flex justify-end pt-1">
+          <button
+            id="btn-back-home"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 transition-colors cursor-pointer touch-manipulation"
+          >
+            Kembali ke Halaman Awal
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== HALAMAN RINGKASAN SKOR AKHIR ==================== -->
+      <section id="result-screen" hidden class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-10 text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs sm:text-sm font-semibold mb-4">
+          Kuis Selesai • マウラナさん
+        </div>
+
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
+          Ringkasan Skor Akhir
+        </h2>
+        <p id="result-remark" class="text-sm sm:text-base text-slate-600 mb-7">
+          Seluruh 62 soal kanji telah selesai dijawab.
+        </p>
+
+        <!-- Kotak Nilai Utama (0 - 100) -->
+        <div class="max-w-xs mx-auto rounded-3xl bg-slate-50 border border-slate-200/80 p-6 mb-6">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Skor Akhir</div>
+          <div id="final-score" class="text-5xl sm:text-6xl font-extrabold text-indigo-600">0</div>
+          <div class="text-xs font-semibold text-slate-500 mt-1">Skala 0 – 100</div>
+        </div>
+
+        <!-- Statistik Benar & Salah -->
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 max-w-md mx-auto mb-8">
+          <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200/80 p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">Jawaban Benar</div>
+            <div id="final-correct" class="text-2xl sm:text-3xl font-extrabold text-emerald-700">0</div>
+          </div>
+          <div class="rounded-2xl bg-rose-50/80 border border-rose-200/80 p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-rose-700 mb-1">Jawaban Salah</div>
+            <div id="final-wrong" class="text-2xl sm:text-3xl font-extrabold text-rose-700">0</div>
+          </div>
+        </div>
+
+        <!-- Tombol Ulangi Kuis -->
+        <button
+          id="btn-restart-quiz"
+          type="button"
+          class="w-full sm:w-auto min-w-[210px] px-7 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-sm sm:text-base transition-colors cursor-pointer touch-manipulation"
+        >
+          Ulangi Kuis
+        </button>
+      </section>
+
+    </main>
+
+    <footer class="w-full max-w-3xl mx-auto pt-8 text-center text-xs text-slate-400">
+      Kuis Kanji Bahasa Jepang • 62 Entri Kanji Terkurasi
+    </footer>
+  </div>
+
+  <!-- ==================== MODAL KOTAK PENJELASAN DI TENGAH LAYAR ==================== -->
+  <div
+    id="explanation-modal"
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-status-label"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+  >
+    <div
+      id="modal-card"
+      class="w-full max-w-lg rounded-3xl border-2 p-6 sm:p-7 shadow-xl bg-emerald-50 border-emerald-300 text-slate-900"
+    >
+      <!-- Header Status: Ikon + Teks ("anjay" atau "ey geblek") -->
+      <div class="flex items-center gap-3.5 mb-5">
+        <div
+          id="modal-icon-badge"
+          class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-emerald-600 text-white"
+        >
+          <!-- Ikon Centang (Benar) -->
+          <svg
+            id="icon-correct"
+            class="w-7 h-7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <!-- Ikon Silang (Salah) -->
+          <svg
+            id="icon-wrong"
+            hidden
+            class="w-7 h-7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </div>
+
+        <div>
+          <h2 id="modal-status-label" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-900">
+            anjay
+          </h2>
+          <p id="modal-sub-status" class="text-xs sm:text-sm font-semibold text-emerald-800/80">
+            Jawaban kamu tepat!
+          </p>
+        </div>
+      </div>
+
+      <!-- Isi Penjelasan: Jawaban Benar & Satu Kalimat Contoh -->
+      <div class="space-y-4 rounded-2xl bg-white p-4 sm:p-5 border border-slate-200/80 mb-6">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
+            Arti & Bacaan Jawaban Benar
+          </div>
+          <p id="modal-correct-answer" class="jp-font text-base sm:text-lg font-bold text-slate-900"></p>
+        </div>
+
+        <hr class="border-slate-200/80" />
+
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            Contoh Kalimat
+          </div>
+          <p id="modal-example-jp" class="jp-font text-lg sm:text-xl font-bold text-slate-900 leading-relaxed mb-1"></p>
+          <p id="modal-example-reading" class="jp-font text-sm text-indigo-700 font-medium mb-1.5"></p>
+          <p id="modal-example-id" class="text-sm text-slate-700 font-medium"></p>
+        </div>
+      </div>
+
+      <!-- Tombol OK di Bagian Bawah -->
+      <button
+        id="btn-modal-ok"
+        type="button"
+        class="w-full py-3.5 px-6 rounded-2xl font-bold text-sm sm:text-base text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 transition-colors cursor-pointer touch-manipulation"
+      >
+        OK
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /**
+       * Bank 62 soal kanji berdasarkan daftar yang diberikan.
+       * Aturan ketat: hanya menggunakan kanji dari daftar 62 entri di bawah ini;
+       * kata lain pada contoh kalimat ditulis dalam hiragana atau katakana.
+       */
+      const KANJI_BANK = [
+        {
+          id: 1,
+          kanji: "山",
+          reading: "やま",
+          meaning: "gunung",
+          exampleJp: "あの高い山にのぼります。",
+          exampleReading: "あのたかいやまにのぼります。",
+          exampleId: "Mendaki gunung yang tinggi itu."
+        },
+        {
+          id: 2,
+          kanji: "川",
+          reading: "かわ",
+          meaning: "sungai",
+          exampleJp: "ちいさい川でみずをあそびます。",
+          exampleReading: "ちいさいかわでみずをあそびます。",
+          exampleId: "Bermain air di sungai yang kecil."
+        },
+        {
+          id: 3,
+          kanji: "海",
+          reading: "うみ",
+          meaning: "laut",
+          exampleJp: "なつはうつくしい海へいきます。",
+          exampleReading: "なつはうつくしいうみへいきます。",
+          exampleId: "Saat musim panas pergi ke laut yang indah."
+        },
+        {
+          id: 4,
+          kanji: "島",
+          reading: "しま",
+          meaning: "pulau",
+          exampleJp: "ふねでちいさい島へわたります。",
+          exampleReading: "ふねでちいさいしまへわたります。",
+          exampleId: "Menyeberang ke pulau kecil dengan kapal."
+        },
+        {
+          id: 5,
+          kanji: "森",
+          reading: "もり",
+          meaning: "hutan",
+          exampleJp: "あさ、しずかな森をさんぽします。",
+          exampleReading: "あさ、しずかなもりをさんぽします。",
+          exampleId: "Pagi hari berjalan-jalan di hutan yang tenang."
+        },
+        {
+          id: 6,
+          kanji: "客",
+          reading: "きゃく",
+          meaning: "tamu, pelanggan",
+          exampleJp: "きょうはたくさんのお客さんがきます。",
+          exampleReading: "きょうはたくさんのおきゃくさんがきます。",
+          exampleId: "Hari ini banyak tamu yang datang."
+        },
+        {
+          id: 7,
+          kanji: "観光地",
+          reading: "かんこうち",
+          meaning: "tempat wisata",
+          exampleJp: "ここはゆうめいな観光地です。",
+          exampleReading: "ここはゆうめいなかんこうちです。",
+          exampleId: "Tempat ini adalah tempat wisata yang terkenal."
+        },
+        {
+          id: 8,
+          kanji: "意味",
+          reading: "いみ",
+          meaning: "arti, makna",
+          exampleJp: "このことばの意味をおしえてください。",
+          exampleReading: "このことばのいみをおしえてください。",
+          exampleId: "Tolong beri tahu arti kata ini."
+        },
+        {
+          id: 9,
+          kanji: "経験",
+          reading: "けいけん",
+          meaning: "pengalaman",
+          exampleJp: "とてもいい経験になりました。",
+          exampleReading: "とてもいいけいけんになりました。",
+          exampleId: "Menjadi pengalaman yang sangat bagus."
+        },
+        {
+          id: 10,
+          kanji: "コピー機",
+          reading: "コピーき",
+          meaning: "mesin fotokopi",
+          exampleJp: "コピー機でかみをふやします。",
+          exampleReading: "コピーきでかみをふやします。",
+          exampleId: "Menggandakan kertas dengan mesin fotokopi."
+        },
+        {
+          id: 11,
+          kanji: "数字",
+          reading: "すうじ",
+          meaning: "angka, nomor",
+          exampleJp: "この数字をノートにかきます。",
+          exampleReading: "このすうじをノートにかきます。",
+          exampleId: "Menulis angka ini di buku catatan."
+        },
+        {
+          id: 12,
+          kanji: "電気",
+          reading: "でんき",
+          meaning: "listrik, lampu",
+          exampleJp: "へやの電気をつけます。",
+          exampleReading: "へやのでんきをつけます。",
+          exampleId: "Menyalakan lampu ruangan."
+        },
+        {
+          id: 13,
+          kanji: "音",
+          reading: "おと",
+          meaning: "suara, bunyi",
+          exampleJp: "おおきい音がきこえます。",
+          exampleReading: "おおきいおとがきこえます。",
+          exampleId: "Terdengar suara yang keras."
+        },
+        {
+          id: 14,
+          kanji: "机",
+          reading: "つくえ",
+          meaning: "meja",
+          exampleJp: "机のうえにほんがあります。",
+          exampleReading: "つくえのうえにほんがあります。",
+          exampleId: "Ada buku di atas meja."
+        },
+        {
+          id: 15,
+          kanji: "都合",
+          reading: "つごう",
+          meaning: "keadaan, jadwal, kesempatan",
+          exampleJp: "あしたは都合がわるいです。",
+          exampleReading: "あしたはつごうがわるいです。",
+          exampleId: "Besok jadwalnya kurang pas."
+        },
+        {
+          id: 16,
+          kanji: "悪い",
+          reading: "わるい",
+          meaning: "buruk, jelek",
+          exampleJp: "きょうはてんきがわるいです。",
+          exampleReading: "きょうはてんきがわるいです。",
+          exampleId: "Hari ini cuacanya buruk."
+        },
+        {
+          id: 17,
+          kanji: "動く",
+          reading: "うごく",
+          meaning: "bergerak, bekerja/berfungsi (mesin/alat)",
+          exampleJp: "このとけいはまだ動きます。",
+          exampleReading: "このとけいはまだうごきます。",
+          exampleId: "Jam ini masih berfungsi."
+        },
+        {
+          id: 18,
+          kanji: "使う",
+          reading: "つかう",
+          meaning: "memakai, menggunakan",
+          exampleJp: "あたらしいペンを使います。",
+          exampleReading: "あたらしいペンをつかいます。",
+          exampleId: "Menggunakan pulpen yang baru."
+        },
+        {
+          id: 19,
+          kanji: "終わる",
+          reading: "おわる",
+          meaning: "selesai, berakhir",
+          exampleJp: "じゅぎょうはよじにおわります。",
+          exampleReading: "じゅぎょうはよじにおわります。",
+          exampleId: "Pelajaran selesai pada jam empat."
+        },
+        {
+          id: 20,
+          kanji: "お願いします",
+          reading: "おねがいします",
+          meaning: "tolong, mohon bantuannya",
+          exampleJp: "きょうもよろしくお願いします。",
+          exampleReading: "きょうもよろしくおねがいします。",
+          exampleId: "Hari ini juga mohon bantuannya."
+        },
+        {
+          id: 21,
+          kanji: "写真",
+          reading: "しゃしん",
+          meaning: "foto",
+          exampleJp: "うみでたのしい写真をとります。",
+          exampleReading: "うみでたのしいしゃしんをとります。",
+          exampleId: "Mengambil foto yang menyenangkan di laut."
+        },
+        {
+          id: 22,
+          kanji: "歌",
+          reading: "うた",
+          meaning: "lagu, menyanyi",
+          exampleJp: "みんなでたのしい歌をうたいます。",
+          exampleReading: "みんなでたのしいうたをうたいます。",
+          exampleId: "Menyanyikan lagu yang ceria bersama-sama."
+        },
+        {
+          id: 23,
+          kanji: "歌手",
+          reading: "かしゅ",
+          meaning: "penyanyi",
+          exampleJp: "あの歌手はとてもうたがじょうずです。",
+          exampleReading: "あのかしゅはとてもうたがじょうずです。",
+          exampleId: "Penyanyi itu sangat pandai bernyanyi."
+        },
+        {
+          id: 24,
+          kanji: "上手（な）",
+          reading: "じょうず（な）",
+          meaning: "pandai, mahir",
+          exampleJp: "かれはえいがとても上手です。",
+          exampleReading: "かれはえいがとてもじょうずです。",
+          exampleId: "Dia sangat mahir menggambar."
+        },
+        {
+          id: 25,
+          kanji: "明るい",
+          reading: "あかるい",
+          meaning: "terang, ceria",
+          exampleJp: "このへやはとても明るいです。",
+          exampleReading: "このへやはとてもあかるいです。",
+          exampleId: "Ruangan ini sangat terang."
+        },
+        {
+          id: 26,
+          kanji: "長い",
+          reading: "ながい",
+          meaning: "panjang",
+          exampleJp: "あのかわはとても長いです。",
+          exampleReading: "あのかわはとてもながいです。",
+          exampleId: "Sungai itu sangat panjang."
+        },
+        {
+          id: 27,
+          kanji: "短い",
+          reading: "みじかい",
+          meaning: "pendek",
+          exampleJp: "わたしのやすみは短いです。",
+          exampleReading: "わたしのやすみはみじかいです。",
+          exampleId: "Libur saya pendek."
+        },
+        {
+          id: 28,
+          kanji: "着る",
+          reading: "きる",
+          meaning: "memakai, mengenakan (baju/pakaian atasan)",
+          exampleJp: "あたらしいシャツを着ます。",
+          exampleReading: "あたらしいシャツをきます。",
+          exampleId: "Mengenakan kemeja baru."
+        },
+        {
+          id: 29,
+          kanji: "立つ",
+          reading: "たつ",
+          meaning: "berdiri",
+          exampleJp: "でんしゃのなかで立ちます。",
+          exampleReading: "でんしゃのなかでたちます。",
+          exampleId: "Berdiri di dalam kereta."
+        },
+        {
+          id: 30,
+          kanji: "泣く",
+          reading: "なく",
+          meaning: "menangis",
+          exampleJp: "ちいさいこどものはよく泣きます。",
+          exampleReading: "ちいさいこどものはよくなくます。",
+          exampleId: "Anak kecil itu sering menangis."
+        },
+        {
+          id: 31,
+          kanji: "用事",
+          reading: "ようじ",
+          meaning: "urusan, keperluan",
+          exampleJp: "きょうはすこし用事があります。",
+          exampleReading: "きょうはすこしようじがあります。",
+          exampleId: "Hari ini ada sedikit keperluan."
+        },
+        {
+          id: 32,
+          kanji: "氏名",
+          reading: "しめい",
+          meaning: "nama lengkap",
+          exampleJp: "ここに氏名をかいてください。",
+          exampleReading: "ここにしめいをかいてください。",
+          exampleId: "Tolong tuliskan nama lengkap di sini."
+        },
+        {
+          id: 33,
+          kanji: "理由",
+          reading: "りゆう",
+          meaning: "alasan",
+          exampleJp: "その理由をおしえてください。",
+          exampleReading: "そのりゆうをおしえてください。",
+          exampleId: "Tolong beri tahu alasan tersebut."
+        },
+        {
+          id: 34,
+          kanji: "連絡先",
+          reading: "れんらくさき",
+          meaning: "kontak, informasi kontak",
+          exampleJp: "れんらくさきをメモします。",
+          exampleReading: "れんらくさきをメモします。",
+          exampleId: "Mencatat informasi kontak."
+        },
+        {
+          id: 35,
+          kanji: "別に",
+          reading: "べつに",
+          meaning: "tidak juga, khususnya tidak",
+          exampleJp: "きょうは別になにもしません。",
+          exampleReading: "きょうはべつになにもしません。",
+          exampleId: "Hari ini tidak melakukan apa-apa secara khusus."
+        },
+        {
+          id: 36,
+          kanji: "早く",
+          reading: "はやく",
+          meaning: "cepat, awal (waktu)",
+          exampleJp: "まいあさ早くおきます。",
+          exampleReading: "まいあさはやくおきます。",
+          exampleId: "Setiap pagi bangun lebih awal."
+        },
+        {
+          id: 37,
+          kanji: "吸う",
+          reading: "すう",
+          meaning: "menghisap, merokok",
+          exampleJp: "もりでしんせんな空気を吸います。",
+          exampleReading: "もりでしんせんなおおきをすいます。",
+          exampleId: "Menghirup udara segar di hutan."
+        },
+        {
+          id: 38,
+          kanji: "取る",
+          reading: "とる",
+          meaning: "mengambil, mendapatkan (cuti/libur)",
+          exampleJp: "らいしゅうやすみを取ります。",
+          exampleReading: "らいしゅうやすみをとります。",
+          exampleId: "Minggu depan mengambil cuti."
+        },
+        {
+          id: 39,
+          kanji: "帰る",
+          reading: "かえる",
+          meaning: "pulang",
+          exampleJp: "ゆうがたいえへ帰ります。",
+          exampleReading: "ゆうがたいえへかえります。",
+          exampleId: "Sore hari pulang ke rumah."
+        },
+        {
+          id: 40,
+          kanji: "伝える",
+          reading: "つたえる",
+          meaning: "menyampaikan, mengabarkan",
+          exampleJp: "だいじなことを友達に伝えます。",
+          exampleReading: "だいじなことをともだちにつたえます。",
+          exampleId: "Menyampaikan hal penting kepada teman."
+        },
+        {
+          id: 41,
+          kanji: "お父さん",
+          reading: "おとうさん",
+          meaning: "ayah (orang lain / sopan)",
+          exampleJp: "お父さんはやまへいきました。",
+          exampleReading: "おとうさんはやまへいきました。",
+          exampleId: "Ayah pergi ke gunung."
+        },
+        {
+          id: 42,
+          kanji: "お母さん",
+          reading: "おかあさん",
+          meaning: "ibu (orang lain / sopan)",
+          exampleJp: "お母さんはやさしいひとです。",
+          exampleReading: "おかあさんはやさしいひとです。",
+          exampleId: "Ibu adalah orang yang ramah."
+        },
+        {
+          id: 43,
+          kanji: "兄",
+          reading: "あに",
+          meaning: "kakak laki-laki (sendiri)",
+          exampleJp: "わたしの兄はとうきょうにいます。",
+          exampleReading: "わたしのあにはとうきょうにいます。",
+          exampleId: "Kakak laki-laki saya berada di Tokyo."
+        },
+        {
+          id: 44,
+          kanji: "お兄さん",
+          reading: "おにいさん",
+          meaning: "kakak laki-laki (orang lain / sopan)",
+          exampleJp: "お兄さんはうたがじょうずです。",
+          exampleReading: "おにいさんはうたがじょうずです。",
+          exampleId: "Kakak laki-laki pandai menyanyi."
+        },
+        {
+          id: 45,
+          kanji: "姉",
+          reading: "あね",
+          meaning: "kakak perempuan (sendiri)",
+          exampleJp: "わたしの姉はまいにちはやくおきます。",
+          exampleReading: "わたしのあねはまいにちはやくおきます。",
+          exampleId: "Kakak perempuan saya bangun pagi setiap hari."
+        },
+        {
+          id: 46,
+          kanji: "お姉さん",
+          reading: "おねえさん",
+          meaning: "kakak perempuan (orang lain / sopan)",
+          exampleJp: "お姉さんはあかるいえがおです。",
+          exampleReading: "おねえさんはあかるいえがおです。",
+          exampleId: "Kakak perempuan memiliki senyum yang ceria."
+        },
+        {
+          id: 47,
+          kanji: "弟",
+          reading: "おとうと",
+          meaning: "adik laki-laki",
+          exampleJp: "弟はあたらしいとけいをみました。",
+          exampleReading: "おとうとはあたらしいとけいをみました。",
+          exampleId: "Adik laki-laki melihat jam baru."
+        },
+        {
+          id: 48,
+          kanji: "妹",
+          reading: "いもうと",
+          meaning: "adik perempuan",
+          exampleJp: "妹はうつくしいうたをうたいます。",
+          exampleReading: "いもうとはうつくしいうたをうたいます。",
+          exampleId: "Adik perempuan menyanyikan lagu yang indah."
+        },
+        {
+          id: 49,
+          kanji: "夫",
+          reading: "おっと",
+          meaning: "suami",
+          exampleJp: "夫はしごとからかえりました。",
+          exampleReading: "おっとはしごとからかえりました。",
+          exampleId: "Suami sudah pulang dari bekerja."
+        },
+        {
+          id: 50,
+          kanji: "妻",
+          reading: "つま",
+          meaning: "istri",
+          exampleJp: "妻はあたらしいしゃしんをみました。",
+          exampleReading: "つまはあたらしいしゃしんをみました。",
+          exampleId: "Istri melihat foto yang baru."
+        },
+        {
+          id: 51,
+          kanji: "両親",
+          reading: "りょうしん",
+          meaning: "orang tua",
+          exampleJp: "りょうしんはいなかにつたえました。",
+          exampleReading: "りょうしんはいなかにつたえました。",
+          exampleId: "Orang tua menyampaikan kabar ke kampung halaman."
+        },
+        {
+          id: 52,
+          kanji: "男の子",
+          reading: "おとこのこ",
+          meaning: "anak laki-laki",
+          exampleJp: "その男の子はげんきにはしります。",
+          exampleReading: "そのおとこのこはげんきにはしります。",
+          exampleId: "Anak laki-laki itu berlari dengan penuh semangat."
+        },
+        {
+          id: 53,
+          kanji: "女の子",
+          reading: "おんなのこ",
+          meaning: "anak perempuan",
+          exampleJp: "その女の子はあかるくわらいます。",
+          exampleReading: "そのおんなのこはあかるくわらいます。",
+          exampleId: "Anak perempuan itu tertawa dengan ceria."
+        },
+        {
+          id: 54,
+          kanji: "お祝い",
+          reading: "おいわい",
+          meaning: "perayaan, ucapan selamat/hadiah perayaan",
+          exampleJp: "みんなでたんじょうびのお祝いをします。",
+          exampleReading: "みんなでたんじょうびのおいわいをします。",
+          exampleId: "Merayakan hari ulang tahun bersama-sama."
+        },
+        {
+          id: 55,
+          kanji: "誕生日",
+          reading: "たんじょうび",
+          meaning: "hari ulang tahun",
+          exampleJp: "きょうはわたしの誕生日です。",
+          exampleReading: "きょうはわたしのたんじょうびです。",
+          exampleId: "Hari ini adalah hari ulang tahun saya."
+        },
+        {
+          id: 56,
+          kanji: "結婚",
+          reading: "けっこん",
+          meaning: "menikah, pernikahan",
+          exampleJp: "かれらはらいねん結婚します。",
+          exampleReading: "かれらはらいねんけっこんします。",
+          exampleId: "Mereka akan menikah tahun depan."
+        },
+        {
+          id: 57,
+          kanji: "時計",
+          reading: "とけい",
+          meaning: "jam, arloji",
+          exampleJp: "かべにとけいがかかっています。",
+          exampleReading: "かべにとけいがかかっています。",
+          exampleId: "Jam tergantung di dinding."
+        },
+        {
+          id: 58,
+          kanji: "幸せ（な）",
+          reading: "しあわせ（な）",
+          meaning: "bahagia",
+          exampleJp: "かぞくみんなで幸せにくらします。",
+          exampleReading: "かぞくみんなでしあわせにくらします。",
+          exampleId: "Hidup bahagia bersama seluruh keluarga."
+        },
+        {
+          id: 59,
+          kanji: "生まれる",
+          reading: "うまれる",
+          meaning: "lahir",
+          exampleJp: "あたらしいあかちゃんがうまれました。",
+          exampleReading: "あたらしいあかちゃんがうまれました。",
+          exampleId: "Bayi yang baru telah lahir."
+        },
+        {
+          id: 60,
+          kanji: "思う",
+          reading: "おもう",
+          meaning: "berpikir, merasa, mengira",
+          exampleJp: "とてもいいかんがえだと思います。",
+          exampleReading: "とてもいいかんがえだとおもいます。",
+          exampleId: "Saya pikir itu ide yang sangat bagus."
+        },
+        {
+          id: 61,
+          kanji: "選ぶ",
+          reading: "えらぶ",
+          meaning: "memilih",
+          exampleJp: "いちばんすきないろを選びます。",
+          exampleReading: "いちばんすきないろをえらびます。",
+          exampleId: "Memilih warna yang paling disukai."
+        },
+        {
+          id: 62,
+          kanji: "合格する",
+          reading: "ごうかくする",
+          meaning: "lulus (ujian)",
+          exampleJp: "むずかしいしけんに合格しました。",
+          exampleReading: "むずかしいしけんにごうかくしました。",
+          exampleId: "Lulus ujian yang sulit."
+        }
+      ];
+
+      // Referensi elemen DOM
+      const startScreen = document.getElementById("start-screen");
+      const quizScreen = document.getElementById("quiz-screen");
+      const resultScreen = document.getElementById("result-screen");
+      const startStatusMsg = document.getElementById("start-status-msg");
+
+      const btnStartQuiz = document.getElementById("btn-start-quiz");
+      const btnReshuffleStart = document.getElementById("btn-reshuffle-start");
+      const btnBackHome = document.getElementById("btn-back-home");
+      const btnRestartQuiz = document.getElementById("btn-restart-quiz");
+
+      const questionCounter = document.getElementById("question-counter");
+      const liveCorrect = document.getElementById("live-correct");
+      const liveWrong = document.getElementById("live-wrong");
+      const progressBar = document.getElementById("progress-bar");
+      const questionKanji = document.getElementById("question-kanji");
+      const optionsContainer = document.getElementById("options-container");
+
+      const finalScoreEl = document.getElementById("final-score");
+      const finalCorrectEl = document.getElementById("final-correct");
+      const finalWrongEl = document.getElementById("final-wrong");
+      const resultRemarkEl = document.getElementById("result-remark");
+
+      // Elemen modal penjelasan
+      const explanationModal = document.getElementById("explanation-modal");
+      const modalCard = document.getElementById("modal-card");
+      const modalIconBadge = document.getElementById("modal-icon-badge");
+      const iconCorrect = document.getElementById("icon-correct");
+      const iconWrong = document.getElementById("icon-wrong");
+      const modalStatusLabel = document.getElementById("modal-status-label");
+      const modalSubStatus = document.getElementById("modal-sub-status");
+      const modalCorrectAnswer = document.getElementById("modal-correct-answer");
+      const modalExampleJp = document.getElementById("modal-example-jp");
+      const modalExampleReading = document.getElementById("modal-example-reading");
+      const modalExampleId = document.getElementById("modal-example-id");
+      const btnModalOk = document.getElementById("btn-modal-ok");
+
+      // State kuis
+      let shuffledQuestions = [];
+      let currentIndex = 0;
+      let correctCount = 0;
+      let wrongCount = 0;
+      let isAnsweringLocked = false;
+
+      /**
+       * Mengacak array secara acak merata menggunakan algoritma Fisher-Yates.
+       */
+      function shuffleArray(items) {
+        const arr = items.slice();
+        for (let i = arr.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = temp;
+        }
+        return arr;
+      }
+
+      /**
+       * Membentuk 4 pilihan jawaban (1 benar + 3 pengecoh) untuk satu entri kanji.
+       */
+      function buildOptionsForItem(targetItem) {
+        const distractors = shuffleArray(
+          KANJI_BANK.filter((item) => item.id !== targetItem.id)
+        ).slice(0, 3);
+
+        const combined = shuffleArray([targetItem].concat(distractors));
+        const letters = ["A", "B", "C", "D"];
+
+        return combined.map((item, idx) => ({
+          letter: letters[idx],
+          reading: item.reading,
+          meaning: item.meaning,
+          isCorrect: item.id === targetItem.id
+        }));
+      }
+
+      /**
+       * Menyiapkan urutan soal baru yang telah diacak.
+       */
+      function prepareShuffledQuiz() {
+        const randomizedBank = shuffleArray(KANJI_BANK);
+        shuffledQuestions = randomizedBank.map((item) => ({
+          ...item,
+          options: buildOptionsForItem(item)
+        }));
+        currentIndex = 0;
+        correctCount = 0;
+        wrongCount = 0;
+        isAnsweringLocked = false;
+      }
+
+      /**
+       * Menampilkan layar tertentu ("start", "quiz", atau "result") secara konsisten.
+       */
+      function showScreen(screenName) {
+        startScreen.hidden = screenName !== "start";
+        quizScreen.hidden = screenName !== "quiz";
+        resultScreen.hidden = screenName !== "result";
+      }
+
+      /**
+       * Menutup modal penjelasan secara konsisten.
+       */
+      function hideModal() {
+        explanationModal.hidden = true;
+      }
+
+      /**
+       * Merender soal aktif beserta pilihan jawaban A, B, C, D.
+       */
+      function renderCurrentQuestion() {
+        isAnsweringLocked = false;
+        hideModal();
+
+        const total = shuffledQuestions.length;
+        const currentQ = shuffledQuestions[currentIndex];
+        if (!currentQ) return;
+
+        questionCounter.textContent = `Soal ${currentIndex + 1} / ${total}`;
+        liveCorrect.textContent = String(correctCount);
+        liveWrong.textContent = String(wrongCount);
+
+        const percent = Math.round((currentIndex / total) * 100);
+        progressBar.style.width = `${percent}%`;
+
+        // Tampilkan hanya entri kanji target saja di kotak pertanyaan utama
+        questionKanji.textContent = currentQ.kanji;
+
+        // Bersihkan dan buat ulang tombol pilihan jawaban A, B, C, D
+        optionsContainer.innerHTML = "";
+        currentQ.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className =
+            "w-full text-left rounded-2xl bg-white hover:bg-indigo-50/60 active:bg-indigo-100/70 border border-slate-200 hover:border-indigo-300 p-4 sm:p-5 transition-colors cursor-pointer touch-manipulation flex items-start gap-3.5";
+
+          const badge = document.createElement("span");
+          badge.className =
+            "w-8 h-8 rounded-xl bg-slate-100 text-slate-800 font-extrabold text-sm flex items-center justify-center shrink-0";
+          badge.textContent = opt.letter;
+
+          const textWrap = document.createElement("div");
+          textWrap.className = "min-w-0 flex-1";
+
+          const readingEl = document.createElement("div");
+          readingEl.className = "jp-font text-base sm:text-lg font-bold text-slate-900 leading-snug";
+          readingEl.textContent = opt.reading;
+
+          const meaningEl = document.createElement("div");
+          meaningEl.className = "text-xs sm:text-sm text-slate-600 mt-0.5";
+          meaningEl.textContent = opt.meaning;
+
+          textWrap.appendChild(readingEl);
+          textWrap.appendChild(meaningEl);
+
+          btn.appendChild(badge);
+          btn.appendChild(textWrap);
+
+          btn.addEventListener("click", function () {
+            handleOptionSelect(opt, currentQ);
+          });
+
+          optionsContainer.appendChild(btn);
+        });
+      }
+
+      /**
+       * Menangani pemilihan jawaban dan menampilkan kotak penjelasan di tengah layar.
+       */
+      function handleOptionSelect(selectedOption, questionData) {
+        if (isAnsweringLocked) return;
+        isAnsweringLocked = true;
+
+        const isCorrect = Boolean(selectedOption && selectedOption.isCorrect);
+        if (isCorrect) {
+          correctCount += 1;
+        } else {
+          wrongCount += 1;
+        }
+
+        liveCorrect.textContent = String(correctCount);
+        liveWrong.textContent = String(wrongCount);
+
+        // Atur tema warna dan ikon modal sesuai benar / salah
+        if (isCorrect) {
+          modalCard.className =
+            "w-full max-w-lg rounded-3xl border-2 p-6 sm:p-7 shadow-xl bg-emerald-50 border-emerald-300 text-slate-900";
+          modalIconBadge.className =
+            "w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-emerald-600 text-white";
+          iconCorrect.hidden = false;
+          iconWrong.hidden = true;
+          modalStatusLabel.className = "text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-900";
+          modalStatusLabel.textContent = "anjay";
+          modalSubStatus.className = "text-xs sm:text-sm font-semibold text-emerald-800/80";
+          modalSubStatus.textContent = "Jawaban kamu benar!";
+          btnModalOk.className =
+            "w-full py-3.5 px-6 rounded-2xl font-bold text-sm sm:text-base text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 transition-colors cursor-pointer touch-manipulation";
+        } else {
+          modalCard.className =
+            "w-full max-w-lg rounded-3xl border-2 p-6 sm:p-7 shadow-xl bg-rose-50 border-rose-300 text-slate-900";
+          modalIconBadge.className =
+            "w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-rose-600 text-white";
+          iconCorrect.hidden = true;
+          iconWrong.hidden = false;
+          modalStatusLabel.className = "text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-900";
+          modalStatusLabel.textContent = "ey geblek";
+          modalSubStatus.className = "text-xs sm:text-sm font-semibold text-rose-800/80";
+          modalSubStatus.textContent = "Jawaban kamu belum tepat.";
+          btnModalOk.className =
+            "w-full py-3.5 px-6 rounded-2xl font-bold text-sm sm:text-base text-white bg-rose-600 hover:bg-rose-700 active:bg-rose-800 transition-colors cursor-pointer touch-manipulation";
+        }
+
+        // Isi arti/penjelasan jawaban benar serta tepat satu kalimat contoh
+        modalCorrectAnswer.textContent = `${questionData.kanji} — ${questionData.reading} (${questionData.meaning})`;
+        modalExampleJp.textContent = questionData.exampleJp;
+        modalExampleReading.textContent = questionData.exampleReading;
+        modalExampleId.textContent = `Arti: ${questionData.exampleId}`;
+
+        explanationModal.hidden = false;
+        btnModalOk.focus();
+      }
+
+      /**
+       * Menampilkan layar ringkasan skor akhir setelah seluruh 62 soal terjawab.
+       */
+      function showFinalResult() {
+        hideModal();
+        progressBar.style.width = "100%";
+
+        const total = shuffledQuestions.length || 62;
+        const score = Math.round((correctCount / total) * 100);
+
+        finalScoreEl.textContent = String(score);
+        finalCorrectEl.textContent = String(correctCount);
+        finalWrongEl.textContent = String(wrongCount);
+
+        if (score >= 90) {
+          resultRemarkEl.textContent = "Luar biasa! Pemahaman kanji kamu sangat mantap.";
+        } else if (score >= 70) {
+          resultRemarkEl.textContent = "Bagus sekali! Terus latih agar semakin lancar.";
+        } else {
+          resultRemarkEl.textContent = "Tetap semangat! Coba ulangi kuis untuk memperkuat hafalan kanji.";
+        }
+
+        showScreen("result");
+      }
+
+      /**
+       * Menutup kotak penjelasan dan beralih ke soal berikutnya atau hasil akhir.
+       */
+      function handleModalOkClick() {
+        hideModal();
+        currentIndex += 1;
+
+        if (currentIndex < shuffledQuestions.length) {
+          renderCurrentQuestion();
+        } else {
+          showFinalResult();
+        }
+      }
+
+      /**
+       * Memulai kuis dari awal dengan urutan soal teracak.
+       */
+      function startQuiz() {
+        startStatusMsg.textContent = "";
+        prepareShuffledQuiz();
+        showScreen("quiz");
+        renderCurrentQuestion();
+      }
+
+      /**
+       * Mengacak ulang bank soal saat berada di halaman awal.
+       */
+      function reshuffleOnStart() {
+        prepareShuffledQuiz();
+        startStatusMsg.textContent = "Urutan 62 soal telah diacak ulang.";
+      }
+
+      // Mendaftarkan event listener secara aman
+      function bindEvents() {
+        btnStartQuiz.addEventListener("click", function () {
+          try {
+            startQuiz();
+          } catch (err) {
+            console.error("Gagal memulai kuis:", err);
+          }
+        });
+
+        btnReshuffleStart.addEventListener("click", function () {
+          try {
+            reshuffleOnStart();
+          } catch (err) {
+            console.error("Gagal mengacak ulang soal:", err);
+          }
+        });
+
+        btnModalOk.addEventListener("click", function () {
+          try {
+            handleModalOkClick();
+          } catch (err) {
+            console.error("Gagal beralih ke soal berikutnya:", err);
+          }
+        });
+
+        btnBackHome.addEventListener("click", function () {
+          try {
+            hideModal();
+            isAnsweringLocked = false;
+            startStatusMsg.textContent = "";
+            showScreen("start");
+          } catch (err) {
+            console.error("Gagal kembali ke halaman awal:", err);
+          }
+        });
+
+        btnRestartQuiz.addEventListener("click", function () {
+          try {
+            startQuiz();
+          } catch (err) {
+            console.error("Gagal mengulang kuis:", err);
+          }
+        });
+      }
+
+      // Inisialisasi saat DOM siap
+      document.addEventListener("DOMContentLoaded", function () {
+        try {
+          bindEvents();
+          prepareShuffledQuiz();
+          showScreen("start");
+        } catch (err) {
+          console.error("Kesalahan inisialisasi kuis:", err);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
+```
